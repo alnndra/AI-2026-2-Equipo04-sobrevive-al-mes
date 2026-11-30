@@ -2,8 +2,8 @@
 // qué hace: dice dónde está cada imagen del juego y qué medidas tiene: la hoja de camila, cada edificio
 // con su imagen de luces, los tiles del suelo y los cuadros de cada vehículo en cada vista.
 // las rutas son relativas a index.html y no empiezan con barra, porque github pages sirve el juego desde
-// una subcarpeta con el nombre del repositorio. tiene los mismos datos que atlas.json, pero como archivo
-// de javascript, porque un archivo json no se puede leer al abrir el juego con doble clic.
+// una subcarpeta con el nombre del repositorio. es un archivo de javascript y no un json porque un json
+// no se puede leer al abrir el juego con doble clic.
 // las imágenes son los mismos png que estaban incrustados en el juego original, sin ningún cambio.
 // se relaciona con: mundo.js del mapa, que carga cada imagen desde estas rutas, y con personaje.js y
 // nube.js, que usan las medidas de camila.

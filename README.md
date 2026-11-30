@@ -1,80 +1,82 @@
-# Un día de Camila: ¿le alcanza la plata hasta fin de quincena?
+# Un día de Camila: ¿le alcanza la plata hasta fin de quincena? — Equipo 04
 
-Trabajo Final de Agentes Inteligentes, USIL 2026 2, parte 1. Todos los datos son simulados.
+Trabajo Final de Agentes Inteligentes, USIL 2026-2. Todos los datos son simulados.
+**Demo:** https://alnndra.github.io/AI-2026-2-Equipo04-sobrevive-al-mes/ (portal → Parte 1 y Parte 2) · **Repositorio:** https://github.com/alnndra/AI-2026-2-Equipo04-sobrevive-al-mes
 
-**Demo:** https://alnndra.github.io/AI-2026-2-Equipo04-sobrevive-al-mes/
-**Repositorio:** https://github.com/alnndra/AI-2026-2-Equipo04-sobrevive-al-mes.git
+**Problema y quién lo sufre.** Muchas estudiantes de Lima viven con una mesada o quincena limitada y la gastan en cosas pequeñas: un antojo, una impresión, un taxi de noche. Por separado no parecen graves, pero juntas hacen que el dinero se acabe antes de tiempo y aparecen las consecuencias reales: no almorzar o no tener el pasaje de regreso. Simulamos ese problema con Camila, una estudiante de USIL, en un simulador pixel art: cada día sale de casa, viaja en bus, mototaxi o taxi, y en cada lugar decide si acepta un gasto (necesidad, antojo o sorpresa). La semilla fija los eventos, así todas las técnicas viven exactamente los mismos días.
 
-## Problema y quién lo sufre
+**Modo base.** Lo que hace quien no planea: acepta todo gasto que puede pagar y toma el bus si le alcanza.
 
-Muchas estudiantes universitarias de Lima viven con un presupuesto limitado, ya sea una mesada, un sueldo pequeño o lo que les queda de la quincena, y lo van gastando en cosas pequeñas que parecen inofensivas: un antojo a la salida de clase, una impresión de último minuto, una colecta para el cumpleaños de una compañera, un café para estudiar, un taxi cuando ya es de noche. Cada gasto por separado no parece grave, pero juntos hacen que el dinero se acabe antes de tiempo, y entonces aparecen las consecuencias reales: dejar de almorzar, no tener para el pasaje de regreso o volver caminando por la noche. Casi nadie lo planea, porque no se sabe cuánto se puede gastar cada día para llegar al final de la quincena. Este proyecto simula ese problema con Camila, una estudiante de USIL, para comparar distintas formas de decidir en qué gastar y ver cuál le permite llegar al final sin quedarse sin pasaje.
+**Técnicas comparadas.** *Parte 1 (bloque 1):* agentes reflejo, basado en modelo, basado en objetivos y basado en utilidad, con los datos en SQLite (sql.js). Se comparan con el puntaje del periodo: bienestar diario + bonos por puntualidad y por llegar al último día − penalizaciones por quedarse sin dinero.
 
-## Cómo funciona la simulación
+*Parte 2 (bloque 2):* con los días que viven los cinco agentes entrenamos en `notebooks/entrenamiento.ipynb`:
+- **Regresión lineal**, con KNN como comparación: predice cuánto gastará Camila desde mañana hasta el final de la quincena. Métrica: MAE.
+- **Árbol de decisión**, con Random Forest y el árbol sin límite como comparación: predice si se quedará sin dinero antes del último día. Métricas: F1, recall y matriz de confusión, porque "se queda sin dinero" es la clase minoritaria (30,7 %).
+- **K-Means**: agrupa las quincenas (5 000 con las semillas 1–1000) por estilo de gasto. Métrica: silueta.
 
-El juego es un simulador en pixel art, visto desde arriba, ambientado en una ciudad peruana donde está la universidad USIL con su puerta de ingreso, la casa de Camila con su perro y su gato, un Tambo, paraderos, la biblioteca, la tienda de impresiones y copias, la cafetería, un Starbucks y un Bembos. Por la pista que rodea la ciudad circulan buses, taxis y mototaxis, y Camila camina por las calles peatonales con su mochila.
+**Validación.** Se separa por semilla: el 80 % de las semillas entrena y el 20 % prueba. Con las semillas 1–1000: 1–800 (53 149 días) para entrenar y 801–1000 (13 231 días), que el modelo nunca vio, para probar. La web no entrena: lee `data/modelo.json` y predice en vivo (w·x + b y recorrer el árbol).
 
-Cada día empieza en la casa de Camila con el saldo que le quedó del día anterior. Antes de que salga, el juego sortea con una semilla cómo será ese día: si llueve, si hay paro de transporte, si tiene examen o un trabajo para imprimir, si hay comida en casa y qué eventos le aparecerán en cada lugar. Como la semilla es la misma para todos, cada técnica vive exactamente el mismo día.
+## Resultados
 
-Camila sale a caminar y sobre su cabeza aparece una nubecita con lo que piensa, siempre sobre el lugar al que va a llegar: "ya tengo hambre", "ese bubble tea me está mirando" o "mi billetera me dijo que ya basta". Pasa por el Tambo, donde si no hubo desayuno en casa puede comprar algo, y llega al paradero. Ahí elige cómo viajar entre bus, mototaxi y taxi, del más barato al más caro. A veces el bus pasa lleno o no hay taxis a esa hora, y esa opción aparece apagada con su razón. El vehículo la lleva por la pista y la deja en el punto de acceso más cercano a la universidad, desde donde sigue a pie.
+**Parte 1:** presupuesto S/ 390, 200 quincenas por técnica. Puntaje promedio: base −41.3 · reflejo 0.5 · modelo 43.5 · objetivos 53.6 · **utilidad 64.0**. Llegan al final: 0 %, 0 %, 97 %, 88 % y 96 %.
 
-En el campus y alrededor recorre Atención al alumno, el aula y el patio, la biblioteca, Impresiones y Copias, la cafetería, Starbucks y Bembos. En cada lugar puede aparecer un evento de tres tipos: una necesidad, como el almuerzo o una impresión urgente, un antojo, como un emoliente o una hamburguesa, o una sorpresa, como una multa de biblioteca o un yapeo equivocado. Camila decide aceptar o rechazar. Rechazar una necesidad tiene consecuencias, como más hambre o llegar tarde, y si no le alcanza el dinero el juego se lo avisa en lugar de dejarla gastar.
+**Parte 2** (semillas 1–1000; métricas en la prueba, semillas 801–1000):
 
-En pantalla se ve su saldo, su hambre, su energía, la batería del celular, el clima y una referencia de cuánto debería gastar ese día. Al final regresa a casa en bus, mototaxi o taxi, y de noche el taxi es más seguro pero más caro. El resumen del día le muestra cuánto gastó frente a la referencia y le advierte que, si se pasó, mañana tendrá menos. Si un día no le alcanza ni para el pasaje del bus, el dinero se acabó y la simulación termina para esa técnica.
+| Técnica | Métrica | Entrenamiento | Prueba | ¿Sobreajusta? |
+|---|---|---|---|---|
+| Regla fija de la Parte 1 | MAE (soles) | 56.24 | 56.22 | no |
+| **Regresión lineal** | MAE (soles) | 12.34 | **12.19** | no |
+| KNN (k = 3) | MAE (soles) | 14.13 | 21.61 | sí |
+| Árbol de decisión (profundidad 3) | F1 | 0.887 | 0.867 | no |
+| Árbol sin límite (profundidad 45) | F1 | 0.998 | 0.830 | sí |
+| **Random Forest (100 árboles)** | F1 | 0.998 | **0.878** | sí |
+| **K-Means (K = 3)** | silueta | — | **0.562** | — |
 
-Se puede usar de tres formas: jugar tú mismo moviendo a Camila con el teclado o arrastrando con el dedo, ver a un agente jugar solo, o comparar todos los agentes con el botón Comparar.
+**Lectura de los resultados.**
+- **Regresión:** se equivoca en promedio 12.19 soles, frente a 56.22 de la regla fija y 21.61 del mejor KNN. Con 2000 semillas el MAE fue 11.94: el resultado es estable.
+- **Clasificación:** el árbol sin límite memoriza (F1 0.998 en entrenamiento, 0.830 en prueba). El Random Forest promedia 100 árboles, reduce ese sobreajuste y es el mejor en prueba (0.878), seguido del árbol de profundidad 3 (0.867), que además se puede leer como reglas.
+- **Variables que más pesan:** el dinero que queda por día (`referencia`) y quién decide; el clima y el paro casi no influyen.
+- **K-Means (K = 3, silueta máxima)** encuentra tres estilos: *Equilibradas* (4 005 quincenas), *Gastadoras que se quiebran* (814, casi solo base y reflejo) y *Ahorradoras con sobrante* (181). El modelo nunca vio qué agente decidía.
 
-## Modo base y técnicas comparadas
-
-Todas las técnicas viven los mismos eventos y se miden con el mismo puntaje: bienestar acumulado más bonos por puntualidad y por llegar al último día, menos penalizaciones por no volver en transporte o quedarse sin dinero. Usamos varias métricas porque, si solo midiéramos el saldo, ganaría quien nunca gasta.
-
-| Técnica | Cómo decide |
-|---|---|
-| Modo base | Compra todo lo que puede pagar sin mirar el saldo y viaja en bus si le alcanza. |
-| Reflejo | Reglas fijas sin memoria: acepta necesidades y sorpresas, rechaza antojos de más de S/ 4 y elige el transporte según la hora y el clima. |
-| Modelo | Reserva el dinero del regreso y de los días que faltan antes de aceptar un gasto. |
-| Objetivos | Sigue metas en orden: llegar puntual, comer, volver a casa, terminar con saldo y no deber. |
-| Utilidad | Puntúa cada opción con bienestar, tiempo, seguridad, riesgo de quedarse sin dinero y días restantes, con pesos ajustables. |
-
-## Tabla de resultados
-
-Presupuesto medio de S/ 390, 15 días, 200 corridas por técnica con semillas base 2025 a 2224.
-
-| Técnica | Métrica: puntaje promedio (% que llegó al final) | Tiempo total | Corridas |
-|---|---|---|---|
-| Modo base | −41.3 ± 3.2 (0 %) | 24 ms | 200 |
-| Reflejo | 0.5 ± 3.4 (0 %) | 27 ms | 200 |
-| Modelo | 43.5 ± 5.0 (97 %) | 80 ms | 200 |
-| Objetivos | 53.6 ± 6.6 (88 %) | 66 ms | 200 |
-| **Utilidad** | **64.0 ± 5.5 (96 %)** | 78 ms | 200 |
-
-El ± es el margen de error del promedio con 95 % de confianza. El tiempo es el total de las 200 corridas medido en el navegador y cambia un poco según el computador.
-
-Con este presupuesto la utilidad obtiene el mayor puntaje y llega al final en el 96 % de las corridas, mientras que el modo base nunca llega. Con presupuesto holgado la utilidad también gana, y con presupuesto ajustado ninguna técnica llega al final de forma confiable. El botón Comparar de la demo repite estas corridas.
+Todo se recalcula al volver a entrenar: el notebook escribe sus interpretaciones con los números de cada corrida y la web lee `data/modelo.json`. Si entrenan con otras semillas, actualicen esta tabla.
 
 ## Cómo ejecutarlo
 
-En línea: abre el enlace de la demo. En tu computador: ejecuta `python -m http.server 8765` en la carpeta del proyecto y abre `http://localhost:8765/index.html`, o abre `index.html` con doble clic. La única dependencia externa es sql.js desde un CDN, con respaldo en memoria si no carga.
+- **En línea:** abre la demo.
+- **En local:** en la carpeta del repositorio ejecuta `python servidor.py` y abre `http://localhost:8765/`. La Parte 2 necesita servidor, porque el navegador no lee `data/modelo.json` con doble clic.
+- **Volver a entrenar:**
+  1. Instala las librerías una vez: `python -m pip install -r requirements.txt`.
+  2. En la Parte 2 elige las semillas y presiona **Entrenar con estas semillas**. La página arma el CSV, `servidor.py` lo guarda en `data/` y corre el notebook completo; al terminar, la página se recarga con el modelo nuevo y muestra lo mismo que el notebook.
+  3. También se puede a mano: *Solo descargar el CSV*, abrir `notebooks/entrenamiento.ipynb`, presionar *Run All* (toma el CSV más reciente de Descargas) y recargar la página.
 
-## Qué código se generó con IA y qué se modificó
+**Estructura.**
+- Páginas: `index.html` (portal), `parte1/` (el juego) y `parte2/` (datos y modelos, con gráficos interactivos en Chart.js). Las dos usan `<base href="../">` y comparten `css/`, `assets/` y `js/`; no hay copias.
+- La Parte 2 empieza con la sección **Con qué se parte**: cuántos datos hay, qué significa cada variable con su rango real, cuatro filas de ejemplo y la separación entre entrenamiento y prueba. Después vienen cuatro pestañas: **Regresión**, **Árbol y Random Forest**, **Clustering** y **Comparación**. Los controles (k de KNN, profundidad y umbral del árbol, K de K-Means) cambian los gráficos en vivo, y el botón *🎲 Probar un día de prueba* pasa un día por el árbol y resalta su camino. Debajo de cada gráfico, un recuadro *¿Qué nos dice?* lo explica en guiones cortos, con los números del momento.
+- Código de la Parte 2: `js/ml/datos.js` (genera el CSV), `js/ml/prediccion.js` (predice) y `js/interfaz/p2_*.js` (una pestaña por archivo) más `parte2.js`.
+- Diseño: el portal y la Parte 2 usan un tema claro (`css/tema_dulce.css`). La Parte 1 conserva el tema oscuro del juego.
 
-El código del juego, incluidos los agentes, fue generado con Claude Code a partir de prompts escritos por el equipo, y las imágenes se crearon con herramientas de IA y se procesaron con un script. Nosotras definimos el problema, el recorrido, los eventos y las reglas, y revisamos el código por etapas.
+## Uso de IA
 
-Modificaciones propias del equipo: entre las tres trabajamos los agentes y dejamos sus reglas como parámetros que podemos cambiar. Alondra se encargó del modo base y del agente reflejo. Yasmin se encargó del agente de modelo y del agente de objetivos. Ashley se encargó del agente de utilidad.
+El juego de la Parte 1, incluidos los agentes, se generó con Claude Code a partir de prompts del equipo. Nosotras definimos el problema, los eventos y las reglas.
 
-## Rol de cada integrante
+En la Parte 2, **Claude Code generó**:
+- `index.html` (portal), `parte1/index.html` y `parte2/index.html`;
+- `css/nav.css`, `css/parte2.css` y `css/tema_dulce.css` (el tema visual se basó en una imagen de referencia que eligió el equipo; se tomaron solo colores y estilo, no marcas ni imágenes);
+- `js/ml/`, `js/interfaz/p2_*.js` y `parte2.js`;
+- `notebooks/entrenamiento.ipynb`: sus celdas de interpretación escriben el texto con los números de cada corrida;
+- `servidor.py`, que sirve la página y corre el notebook cuando se presiona *Entrenar*.
 
-| Integrante | Rol |
-|---|---|
-| Gonzales Cuaresma, Alondra Yamileth | Modo base y agente reflejo |
-| Haji Taira, Yasmin Akemi | Agentes de modelo y de objetivos |
-| Kuniyoshi Zambrano, Ashley Misae | Agente de utilidad |
+Nosotras elegimos las tres preguntas, las variables, las métricas y la separación por semilla, y revisamos que los resultados tuvieran sentido.
 
-**Cómo trabajamos el repositorio.** Usamos ramas para no tocar la versión publicada:
+**El equipo debe poder explicar:**
+- por qué se separa por semilla y no por fila;
+- `predecirRegresion` y `predecirArbol` en `js/ml/prediccion.js`;
+- por qué K es el de la silueta más alta y cómo se nombran los grupos (regla en el notebook).
 
-| Rama | Para qué sirve |
-|---|---|
-| `main` | Versión final que publica GitHub Pages. Solo recibe `develop` cuando todo funciona. |
-| `develop` | Rama de integración: aquí se junta el trabajo de las tres y se prueba el juego completo. |
-| `feature/alondra`, `feature/yasmin`, `feature/ashley` | Rama de cada integrante. Cada una sube ahí sus commits y luego los une a `develop`. |
+## Roles
 
-El código está separado por capas: `css` para los estilos, `assets` para las imágenes, y dentro de `js` las carpetas `nucleo` (generador con semilla, base de datos y motor del día), `transporte`, `agentes` (un archivo por técnica), `simulador` (corridas y comparación), `mapa` (mundo, personaje y vehículos) e `interfaz` (paneles, tabla y gráfico), con `principal.js` para el arranque.
+| Integrante | Parte 1 | Parte 2 |
+|---|---|---|
+| Gonzales Cuaresma, Alondra Yamileth | Estructura e imágenes, catálogos y motor del día, transporte, personaje y vehículos | Portal, notebook de entrenamiento, servidor y regresión |
+| Haji Taira, Yasmin Akemi | Estilos, agentes base y reflejo, simulador e interfaz | Página de la Parte 2, predicción, árbol y Random Forest |
+| Kuniyoshi Zambrano, Ashley Misae | Generador y base de datos, agentes de modelo, objetivos y utilidad, mundo del mapa y arranque | Datos de entrenamiento, clustering y comparación |

@@ -9,9 +9,11 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-# configuraciones de editores
+# configuraciones de editores y de herramientas
 .vscode/
 .idea/
+.claude/
+.ipynb_checkpoints/
 
 # herramientas que no forman parte del juego publicado
 node_modules/

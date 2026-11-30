@@ -1,0 +1,9 @@
+# librerías para el notebook de la parte 2 (notebooks/entrenamiento.ipynb) y para el botón "entrenar"
+# de la página, que corre ese notebook desde servidor.py. para solo ver la página no hace falta nada.
+# instalar con: python -m pip install -r requirements.txt
+pandas
+numpy
+scikit-learn
+matplotlib
+ipykernel
+nbconvert

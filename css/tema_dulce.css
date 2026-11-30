@@ -1,0 +1,73 @@
+/* archivo: tema_dulce.css, carpeta css.
+   qué hace: define el estilo visual claro que comparten el portal y la parte 2: papel cuadriculado color
+   crema, vino y rojo, rosa y lavanda, títulos con letra serif, barra de navegación rosa con borde ondulado,
+   botones, etiquetas, la franja de cuadros y las tarjetas con borde ondulado o perforado.
+   la parte 1 (el juego) no usa este archivo: conserva su tema oscuro.
+   se relaciona con: index.html (portal), parte2/index.html y parte2.css.
+   generado con ia (claude code); revisar el equipo. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=DM+Sans:wght@400;500;700&family=Caveat:wght@600&display=swap");
+
+/* colores y letras del tema */
+:root{
+  --crema:#fdf6ec; --crema2:#fffaf3; --vino:#7a1228; --rojo:#c8282d; --rosa:#f9c9d4; --rosa2:#fde3e8;
+  --lavanda:#c5c8fa; --lavanda2:#8f97ee; --durazno:#f7a77a; --verde:#4fae8f; --suave:#9b5a66;
+  --linea:rgba(200,40,45,.13);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"DM Sans","Segoe UI",system-ui,sans-serif;
+  --mano:"Caveat","Segoe Script",cursive;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body.dulce{margin:0;background:var(--crema);color:var(--vino);font:15px/1.5 var(--sans);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.dulce h1,.dulce h2,.dulce h3,.dulce h4{font-family:var(--serif);font-weight:300;letter-spacing:-.01em;margin:0}
+
+/* papel cuadriculado */
+.papel{background-color:var(--crema);
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);
+  background-size:26px 26px}
+.ancho{max-width:1120px;margin:0 auto;padding:0 20px}
+.mini{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.mano{font-family:var(--mano);font-size:22px;line-height:1;transform:rotate(-8deg);display:inline-block}
+
+/* barra de navegación rosa con el borde de abajo ondulado */
+.barra{position:sticky;top:0;z-index:20;background:var(--rosa)}
+.barra::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;pointer-events:none;
+  background:radial-gradient(circle at 12px 0,var(--rosa) 11.5px,transparent 12px) 0 0/24px 12px repeat-x}
+.barra .ancho{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.barra a{color:var(--vino);text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 2px;border-bottom:2px solid transparent}
+.barra a:hover,.barra a[aria-current="page"]{border-bottom-color:var(--vino)}
+.barra .marca{font-family:var(--sans);font-size:22px;font-weight:800;letter-spacing:-.03em;text-transform:lowercase;border:0;margin:0 auto}
+@media (max-width:640px){.barra .marca{width:100%;text-align:center;order:-1}.barra .ancho{justify-content:center}}
+
+/* botones y etiquetas */
+.boton{display:inline-block;border:0;border-radius:4px;background:var(--vino);color:var(--crema);cursor:pointer;text-decoration:none;
+  font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:9px 16px;transition:transform .1s}
+.boton:hover{transform:translateY(-1px)}
+.boton.rojo{background:var(--rojo)}
+.boton.lavanda{background:var(--lavanda);color:var(--vino)}
+.boton:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.boton:focus-visible,.dulce a:focus-visible,.dulce input:focus-visible,.dulce select:focus-visible{outline:3px solid var(--lavanda2);outline-offset:2px}
+.etiqueta{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--rosa);padding:2px 8px;border-radius:3px}
+
+/* franja de cuadros entre secciones */
+.cuadros{height:20px;background:
+  conic-gradient(var(--vino) 25%,var(--rosa) 0 50%,var(--vino) 0 75%,var(--rosa) 0) 0 0/20px 20px}
+
+/* tarjeta con el borde ondulado: círculos repetidos como máscara, más un rectángulo que rellena el centro */
+.ondulada{--o:11px;background:var(--crema);padding:calc(var(--o) + 18px);
+  -webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 2*var(--o)) calc(100% - 2*var(--o)) no-repeat,
+    radial-gradient(var(--o),#000 97%,#0000) 0 0/calc(2*var(--o)) calc(2*var(--o)) round;
+  mask:linear-gradient(#000 0 0) center/calc(100% - 2*var(--o)) calc(100% - 2*var(--o)) no-repeat,
+    radial-gradient(var(--o),#000 97%,#0000) 0 0/calc(2*var(--o)) calc(2*var(--o)) round}
+
+/* tarjeta "de calendario": una fila de agujeros redondos arriba, del color del fondo de la sección */
+.perforada{position:relative;background:var(--crema);padding:44px 26px 26px}
+.perforada::before{content:"";position:absolute;left:14px;right:14px;top:-11px;height:22px;
+  background:radial-gradient(circle,var(--fondo,var(--rojo)) 10px,transparent 10.5px) 0 0/36px 22px round}
+
+/* pie de página */
+.pie-dulce{background:var(--lavanda);padding:46px 0 54px;text-align:center}
+.pie-dulce .ondulada{max-width:640px;margin:0 auto}
+.pie-dulce h2{font-size:30px}
+.pie-dulce p{margin:8px 0 0;color:var(--vino)}

@@ -1,0 +1,182 @@
+/* archivo: parte2.css, carpeta css.
+   qué hace: da estilo a las secciones propias de la parte 2: la portada con la escena, la banda roja de los
+   datos con sus tres pasos y la pastilla de descarga, las pestañas de modelos, los sellos de indicadores,
+   los controles, las tarjetas de gráficos, el diagrama del árbol, la matriz de confusión, las tarjetas de
+   grupos de k-means y la tabla de comparación.
+   se relaciona con: parte2/index.html, los archivos p2_*.js de la interfaz y tema_dulce.css, de donde toma
+   los colores, las letras, los botones y los bordes ondulados.
+   generado con ia (claude code); revisar el equipo. */
+
+/* ===== portada ===== */
+.portada{padding:64px 0 70px;overflow:hidden}
+.portada-rejilla{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center}
+@media (max-width:820px){.portada-rejilla{grid-template-columns:1fr}}
+.portada h1{font-size:clamp(34px,5vw,54px);line-height:1.02;margin:10px 0 16px;max-width:520px}
+.portada .bajada{max-width:400px;font-size:14px;margin:0 0 18px}
+.estado-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.chip{font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:var(--crema2);border:1.5px solid var(--rosa);color:var(--suave)}
+.chip.ok{color:#2f7d63;border-color:#9fd3c0}
+.chip.mal{color:var(--rojo);border-color:var(--rojo)}
+
+/* escena con los dibujos del juego: se agrandan sin suavizar para que se vean los píxeles */
+.escena{position:relative;height:300px}
+.escena img,.escena .camila{image-rendering:pixelated;position:absolute}
+.escena .edificio{width:330px;right:6%;bottom:36px}
+.escena .moto{width:150px;left:4%;bottom:14px}
+.escena .camila{width:60px;height:96px;left:44%;bottom:10px;background:url("../assets/camila/camila.png") 0 0/240px 288px no-repeat}
+.escena .nota{position:absolute;right:0;top:8px;color:var(--rojo)}
+.sticker{position:absolute;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;
+  border:2px solid var(--vino);box-shadow:3px 3px 0 var(--vino)}
+.sticker.s1{background:var(--durazno);left:0;top:24px;transform:rotate(-12deg)}
+.sticker.s2{background:var(--lavanda);left:30%;top:0;transform:rotate(9deg)}
+.sticker.s3{background:var(--rosa);right:38%;top:54px;transform:rotate(-6deg)}
+@media (max-width:820px){.escena{height:240px}.escena .edificio{width:260px}}
+
+/* ===== banda roja de los datos ===== */
+.banda-roja{background:var(--rojo);padding:52px 0 34px;--fondo:var(--rojo)}
+.centro{text-align:center}
+.banda-roja h2{font-size:30px;text-transform:uppercase;letter-spacing:.02em;margin:2px 0 20px}
+.flujo{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--vino)}
+.flujo .paso{padding:14px 16px 18px;display:flex;flex-direction:column;gap:6px;border-right:1.5px solid var(--vino);min-height:120px}
+.flujo .paso:last-child{border-right:0}
+.flujo .paso b{font-family:var(--serif);font-weight:400;font-size:19px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.flujo .paso small{font-size:12.5px}
+.flujo .paso.oscuro{background:var(--vino);color:var(--crema)}
+@media (max-width:700px){.flujo{grid-template-columns:1fr}.flujo .paso{border-right:0;border-bottom:1.5px solid var(--vino);min-height:0}.flujo .paso:last-child{border-bottom:0}}
+.pastilla{margin-top:22px;background:var(--rosa);border-radius:14px;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center}
+.pastilla label{display:flex;align-items:center;gap:6px}
+.pastilla input{width:92px;background:var(--crema2);border:1.5px solid var(--vino);border-radius:4px;padding:5px 8px;font-size:13px;letter-spacing:0}
+.barra-progreso{flex:1;min-width:140px;height:10px;background:var(--crema2);border:1.5px solid var(--vino);border-radius:99px;overflow:hidden}
+.barra-progreso i{display:block;height:100%;width:0;background:var(--rojo);transition:width .2s}
+.nota-servidor{flex-basis:100%;text-align:center;font-size:12px}
+.nota-servidor.activo{color:#1f6f55;font-weight:700}
+
+/* ===== modelos ===== */
+.modelos{padding:56px 0 60px;position:relative}
+/* franjas rosas verticales a la derecha, como papel de regalo */
+.modelos::before{content:"";position:absolute;right:0;top:0;width:min(26vw,300px);height:210px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--rosa) 0 12px,var(--rosa2) 12px 24px)}
+.modelos .ancho{position:relative}
+.dulce .titulo-seccion{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:8px 0 22px;max-width:520px}
+.aviso-version{background:var(--rosa2);border:1.5px solid var(--rojo);border-radius:6px;padding:12px 16px;max-width:640px}
+.p2-pestanas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.p2-pestanas button{border:1.5px solid var(--vino);background:var(--crema2);color:var(--vino);border-radius:999px;cursor:pointer;
+  font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:9px 16px;white-space:nowrap}
+.p2-pestanas button[aria-selected="true"]{background:var(--vino);color:var(--crema)}
+
+/* indicadores como sellos de borde ondulado */
+.kpis{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.kpi{--o:9px;min-width:150px;padding:calc(var(--o) + 12px) calc(var(--o) + 16px);text-align:center;display:flex;flex-direction:column;background:var(--rosa);
+  -webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 2*var(--o)) calc(100% - 2*var(--o)) no-repeat,radial-gradient(var(--o),#000 97%,#0000) 0 0/calc(2*var(--o)) calc(2*var(--o)) round;
+  mask:linear-gradient(#000 0 0) center/calc(100% - 2*var(--o)) calc(100% - 2*var(--o)) no-repeat,radial-gradient(var(--o),#000 97%,#0000) 0 0/calc(2*var(--o)) calc(2*var(--o)) round}
+.kpi small{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;order:2;margin-top:2px}
+.kpi b{font-family:var(--serif);font-weight:300;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;order:1}
+.kpi span{font-size:11px;order:3;opacity:.85}
+.kpi.destacado{background:var(--durazno)}
+.kpi:nth-child(2){background:var(--vino);color:var(--crema)}
+.kpi:nth-child(4){background:var(--lavanda)}
+
+/* controles */
+.controles-fila{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:18px;padding:10px 16px;background:var(--rosa2);border-radius:14px}
+.control{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.control input[type=range]{width:150px;accent-color:var(--rojo)}
+.control output{min-width:40px;padding:2px 8px;border-radius:4px;background:var(--vino);color:var(--crema);font-weight:700;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0}
+.control select{background:var(--crema2);border:1.5px solid var(--vino);border-radius:4px;padding:4px 8px;letter-spacing:0;text-transform:none;font-weight:500}
+.interruptor input{accent-color:var(--rojo)}
+.segmentos{display:inline-flex;border:1.5px solid var(--vino);border-radius:999px;overflow:hidden}
+.segmentos button{border:0;background:var(--crema2);color:var(--vino);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;cursor:pointer}
+.segmentos button[aria-pressed="true"]{background:var(--vino);color:var(--crema)}
+.filtros{display:flex;flex-wrap:wrap;gap:4px}
+.filtros button{font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 9px;cursor:pointer;border:1.5px solid var(--c);background:transparent;color:var(--vino);opacity:.55}
+.filtros button[aria-pressed="true"]{background:var(--c);opacity:1}
+
+/* tarjetas de gráficos */
+.rejilla-graficos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.rejilla-graficos{grid-template-columns:1fr}}
+.grafico{background:var(--crema2);border:1.5px solid var(--vino);border-radius:6px;padding:14px 16px;min-width:0}
+.grafico.ancho{grid-column:1/-1;max-width:none;margin:0;padding:14px 16px}
+.grafico-cabeza{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.grafico-cabeza h3{font-size:21px}
+.lienzo{position:relative;height:280px}
+.lienzo.alto{height:360px}
+.dulce .subtitulo{font-size:26px;margin:24px 0 12px}
+.nota-suave{font-size:14px;margin:0 0 12px;max-width:640px}
+
+/* lectura de cada gráfico: un recuadro rosa con el título escrito a mano */
+.lectura{margin:12px 0 0;padding:10px 14px 12px;background:var(--rosa2);border-left:4px solid var(--rojo);border-radius:4px;font-size:13.5px;line-height:1.55}
+.lectura::before{content:"¿Qué nos dice?";display:block;font-family:var(--mano);font-size:20px;line-height:1.1;color:var(--rojo);margin-bottom:2px}
+.lectura:empty{display:none}
+.lectura ul{margin:2px 0 0;padding-left:18px}
+.lectura li{margin:3px 0}
+.lectura li::marker{content:"– ";color:var(--rojo)}
+.lectura b{font-weight:700}
+.lectura.resumen::before{content:"En resumen"}
+
+/* árbol */
+.arbol-scroll{overflow-x:auto;padding-bottom:4px}
+#svgArbol{display:block;margin:0 auto}
+#svgArbol .rama{stroke:#e2a9b6;stroke-width:2;fill:none}
+#svgArbol .rama.activa{stroke:var(--vino);stroke-width:4}
+#svgArbol .etq-rama{fill:var(--suave);font-size:11px;font-weight:700}
+#svgArbol .nodo rect{stroke-width:1.5;rx:8}
+#svgArbol .nodo text{font-size:11.5px;fill:var(--vino);font-weight:700}
+#svgArbol .nodo .chico{font-size:10.5px;font-weight:500}
+#svgArbol .nodo.en-camino rect{stroke:var(--vino);stroke-width:4}
+#resultadoDia{font-size:12px;letter-spacing:0}
+.leyenda-riesgo{display:flex;gap:6px;align-items:center;font-size:12px}
+.leyenda-riesgo i{width:28px;height:10px;border-radius:3px;display:inline-block;border:1px solid var(--vino)}
+.leyenda-riesgo .llega{background:#cfd2fb}
+.leyenda-riesgo .quiebra{background:#f7a1a1;margin-left:8px}
+
+/* matriz de confusión */
+.matriz{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:stretch;max-width:420px;margin:10px auto 0}
+.matriz .eje{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;display:grid;place-items:center;text-align:center;padding:4px}
+.matriz .celda{border-radius:6px;border:1.5px solid var(--vino);padding:16px 8px;text-align:center;transition:background .25s}
+.matriz .celda b{display:block;font-family:var(--serif);font-weight:300;font-size:30px;font-variant-numeric:tabular-nums}
+.matriz .celda small{font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+
+/* grupos de k-means */
+.grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grupo{background:var(--crema2);border:1.5px solid var(--vino);border-top:8px solid var(--c);border-radius:6px;padding:12px 14px}
+.grupo h4{font-size:21px}
+.grupo .tam{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:2px 0 10px;color:var(--suave)}
+.barra-z{display:grid;grid-template-columns:104px 1fr 48px;gap:6px;align-items:center;font-size:12px;margin:4px 0}
+.barra-z .pista{position:relative;height:10px;background:var(--rosa2);border-radius:99px}
+.barra-z .pista::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1.5px;background:var(--vino)}
+.barra-z .pista i{position:absolute;top:0;bottom:0;border-radius:99px}
+.barra-z b{text-align:right;font-variant-numeric:tabular-nums}
+.composicion{display:flex;height:12px;border-radius:99px;overflow:hidden;margin-top:10px;border:1px solid var(--vino)}
+.composicion i{display:block;height:100%}
+.leyenda-agentes{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:10px}
+.leyenda-agentes span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:4px}
+
+/* con qué se parte: el dataset */
+.dataset{padding:52px 0 8px}
+.tabla-datos{width:100%;border-collapse:collapse;font-size:13.5px;min-width:620px}
+.tabla-datos th,.tabla-datos td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--rosa);vertical-align:top}
+.tabla-datos th{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border-bottom:1.5px solid var(--vino)}
+.tabla-datos tr.seccion td{background:var(--rosa2);font-family:var(--serif);font-size:16px}
+.tabla-datos tr.seccion span{font-family:var(--sans);font-size:12px;color:var(--suave)}
+.tabla-datos code{font-size:12.5px;background:var(--crema);padding:1px 4px;border-radius:3px}
+.tabla-datos.ejemplo td,.tabla-datos.ejemplo th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tabla-datos.ejemplo td:nth-child(-n+2),.tabla-datos.ejemplo th:nth-child(-n+2){text-align:left}
+.tabla-datos .objetivo{background:var(--rosa2)}
+.tabla-datos .vacio{color:var(--suave);font-style:italic}
+.barra-separacion{display:flex;border:1.5px solid var(--vino);border-radius:6px;overflow:hidden;font-size:12.5px}
+.barra-separacion>div{padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.barra-separacion .entrena{background:var(--lavanda)}
+.barra-separacion .prueba{background:var(--durazno);border-left:1.5px solid var(--vino)}
+.barra-separacion span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){#tablaVariables{min-width:0;font-size:12.5px}#tablaVariables code{word-break:break-all}#tablaVariables th,#tablaVariables td{padding:6px 6px}}
+
+/* tabla de comparación */
+.tabla-wrap{overflow-x:auto;background:var(--crema2);border:1.5px solid var(--vino);border-radius:6px}
+#tablaModelos{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+#tablaModelos th,#tablaModelos td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--rosa)}
+#tablaModelos th:first-child,#tablaModelos td:first-child{text-align:left}
+#tablaModelos th{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border-bottom:1.5px solid var(--vino)}
+#tablaModelos td:nth-child(n+3){font-variant-numeric:tabular-nums}
+#tablaModelos tr.seccion td{background:var(--rosa2);font-family:var(--serif);font-size:17px;text-align:left}
+#tablaModelos .insignia{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;padding:1px 6px;margin-left:8px;background:var(--lavanda)}
+#tablaModelos .alerta{color:var(--rojo);font-weight:700}
+#tablaModelos .bien{color:#2f7d63;font-weight:700}

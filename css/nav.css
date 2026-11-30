@@ -1,0 +1,15 @@
+/* archivo: nav.css, carpeta css.
+   qué hace: da estilo a la barra de navegación que se ve arriba en las tres páginas: inicio, parte 1 y
+   parte 2. el enlace de la página actual se marca con aria-current y se pinta con el color de acento.
+   se relaciona con: index.html (portal), parte1/index.html y parte2/index.html, que usan los colores de base.css.
+   generado con ia (claude code); revisar el equipo. */
+.nav-partes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;padding:6px;
+  background:var(--tarjeta);border:2px solid var(--borde);border-radius:6px;
+  box-shadow:4px 4px 0 #05080f}   /* sombra dura, sin difuminar: aspecto pixel art */
+.nav-partes .nav-marca{font-weight:800;letter-spacing:.5px;margin-right:auto;padding:4px 8px;color:var(--acento);
+  font-family:"Courier New",ui-monospace,monospace;text-transform:uppercase;font-size:13px}
+.nav-partes a{color:var(--suave);text-decoration:none;font-weight:700;font-size:14px;padding:6px 12px;border-radius:4px;
+  border:2px solid transparent}
+.nav-partes a:hover{color:var(--texto);border-color:var(--borde)}
+.nav-partes a[aria-current="page"]{background:var(--acento);color:#06201c}
+@media (max-width:640px){.nav-partes .nav-marca{width:100%}.nav-partes a{flex:1;text-align:center;padding:6px 6px;font-size:13px}}

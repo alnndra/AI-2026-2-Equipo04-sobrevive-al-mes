@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<!-- archivo: index.html, carpeta parte2.
+     qué hace: es la página de la parte 2 (aprendizaje automático). arriba se descargan los datos de
+     entrenamiento; abajo, en pestañas, se exploran en vivo los modelos que entrenó el notebook: regresión
+     lineal (con knn), árbol de decisión (con random forest), clustering con k-means y la tabla que compara
+     los modelos. cada control cambia los gráficos al momento. la página no entrena: lee data/modelo.json.
+     la etiqueta base hace que todas las rutas se lean desde la carpeta principal: así comparte con la parte 1
+     los mismos archivos de núcleo, transporte, agentes y simulador, sin copias.
+     el estilo (papel crema, vino, rosa y lavanda) está en css/tema_dulce.css y css/parte2.css.
+     generado con ia (claude code); revisar el equipo. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- todas las rutas relativas se leen desde la carpeta principal: así se comparten css, js y assets -->
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un día de Camila · Parte 2</title>
+<meta name="description" content="Parte 2 del Trabajo Final de Agentes Inteligentes: regresión lineal, árbol de decisión con Random Forest y K-Means sobre las quincenas de Camila.">
+<link rel="stylesheet" href="css/tema_dulce.css">
+<link rel="stylesheet" href="css/parte2.css">
+</head>
+<body class="dulce">
+<nav class="barra" aria-label="Secciones del trabajo">
+  <div class="ancho">
+    <a href="index.html">Inicio</a>
+    <a href="parte1/index.html">Parte 1 · agentes</a>
+    <a class="marca" href="index.html">camila</a>
+    <a href="parte2/index.html" aria-current="page">Parte 2 · modelos</a>
+    <a href="parte2/index.html#dataset">Los datos</a>
+    <a href="parte2/index.html#modelos">Ver los modelos</a>
+  </div>
+</nav>
+
+<!-- portada -->
+<header class="portada papel">
+  <div class="ancho portada-rejilla">
+    <div>
+      <p class="mini">(Agentes Inteligentes · USIL 2026-2)</p>
+      <h1>El aprendizaje automático de la quincena de Camila</h1>
+      <p class="bajada">¿Cuánto gastará en los días que faltan, se quedará sin dinero y qué estilos de gasto existen? Tres técnicas entrenadas con las quincenas que vive el simulador.</p>
+      <a class="boton lavanda" href="parte2/index.html#dataset">Empezar por los datos</a>
+      <div class="estado-chips">
+        <span class="chip" id="chipBD">Base de datos…</span>
+        <span class="chip" id="chipModelo">Modelo…</span>
+      </div>
+    </div>
+    <div class="escena" aria-hidden="true">
+      <img class="edificio" src="assets/edificios/tambo.png" alt="">
+      <img class="moto" src="assets/vehiculos/mototaxi_derecha_lleno_0.png" alt="">
+      <div class="camila"></div>
+      <span class="mano nota">¿llega a fin<br>de quincena?</span>
+      <span class="sticker s1">S/</span><span class="sticker s2">F1</span><span class="sticker s3">K</span>
+    </div>
+  </div>
+</header>
+
+<!-- paso 1: datos -->
+<section class="banda-roja" id="datos">
+  <div class="ancho">
+    <div class="perforada">
+      <p class="mini centro">Cómo se entrenan los modelos</p>
+      <h2 class="centro">En tres pasos</h2>
+      <div class="flujo" aria-label="Flujo de trabajo">
+        <div class="paso oscuro"><span class="mini">Paso 01</span><b>Elegir las semillas</b><small>el simulador vive esas quincenas</small></div>
+        <div class="paso"><span class="mini">Paso 02</span><b>Entrenar</b><small>el notebook corre solo y guarda data/modelo.json</small></div>
+        <div class="paso"><span class="mini">Paso 03</span><b>La página se recarga</b><small>y muestra lo mismo que el notebook</small></div>
+      </div>
+    </div>
+    <div class="pastilla descarga">
+      <span class="mini">¡Psst! Elige las semillas</span>
+      <label class="mini">Desde <input id="mlDesde" type="number" min="1" value="1"></label>
+      <label class="mini">Hasta <input id="mlHasta" type="number" min="1" value="1000"></label>
+      <button class="boton" id="btnEntrenar">▶ Entrenar con estas semillas</button>
+      <button class="boton lavanda" id="btnDatos">Solo descargar el CSV</button>
+      <div class="barra-progreso" id="progresoDatos" hidden><i></i></div>
+      <span class="chip ok" id="listoDatos" hidden></span>
+      <small class="nota-servidor" id="avisoServidor"></small>
+    </div>
+  </div>
+</section>
+
+<!-- con qué se parte: el dataset -->
+<section class="dataset papel" id="dataset">
+  <div class="ancho">
+    <p class="mini">Con qué se parte</p>
+    <h2 class="titulo-seccion">Los datos: un día de Camila por fila</h2>
+    <div class="kpis">
+      <div class="kpi destacado"><small>Días</small><b id="kFilas">—</b><span>filas del CSV</span></div>
+      <div class="kpi"><small>Quincenas</small><b id="kQuincenasDatos">—</b><span>semilla × agente</span></div>
+      <div class="kpi"><small>Semillas</small><b id="kSemillas">—</b><span>una quincena cada una</span></div>
+      <div class="kpi"><small>Quiebran</small><b id="kQuiebraDatos">—</b><span>de los días</span></div>
+    </div>
+    <div class="rejilla-graficos">
+      <div class="grafico ancho">
+        <div class="grafico-cabeza"><h3>¿De dónde salen?</h3></div>
+        <div class="lectura" id="lOrigen"></div>
+      </div>
+      <div class="grafico ancho">
+        <div class="grafico-cabeza"><h3>Las variables</h3></div>
+        <div class="tabla-wrap"><table id="tablaVariables" class="tabla-datos"><thead><tr><th>Variable</th><th>Qué significa</th><th>En los datos</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="grafico ancho">
+        <div class="grafico-cabeza"><h3>Así se ven cuatro filas</h3></div>
+        <div class="tabla-wrap"><table id="tablaEjemplo" class="tabla-datos ejemplo"><thead></thead><tbody></tbody></table></div>
+        <div class="lectura" id="lEjemplo"></div>
+      </div>
+      <div class="grafico ancho">
+        <div class="grafico-cabeza"><h3>Entrenamiento y prueba</h3></div>
+        <div class="barra-separacion" id="barraSeparacion"></div>
+        <div class="lectura" id="lSeparacion"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- modelos -->
+<main class="modelos papel" id="modelos">
+  <div class="ancho">
+    <p class="mini">Regresión · clasificación · clustering</p>
+    <h2 class="titulo-seccion">Tus datos llamaron. Quieren modelos.</h2>
+    <p class="aviso-version" id="avisoVersion" hidden>El archivo <b>data/modelo.json</b> lo escribió una versión anterior del notebook. En VS Code cierra <b>entrenamiento.ipynb</b> sin guardar, ábrelo de nuevo, presiona <b>Run All</b> y recarga esta página.</p>
+    <nav class="p2-pestanas" role="tablist" aria-label="Modelos">
+      <button role="tab" data-panel="panelRegresion" aria-selected="true">Regresión</button>
+      <button role="tab" data-panel="panelArbol" aria-selected="false">Árbol y Random Forest</button>
+      <button role="tab" data-panel="panelCluster" aria-selected="false">Clustering</button>
+      <button role="tab" data-panel="panelComparacion" aria-selected="false">Comparación</button>
+    </nav>
+
+  <!-- regresión -->
+  <section class="panel" id="panelRegresion" role="tabpanel">
+    <div class="kpis">
+      <div class="kpi destacado"><small>MAE regresión lineal</small><b id="kMaeLineal">—</b><span>soles de error en prueba</span></div>
+      <div class="kpi"><small>MAE KNN</small><b id="kMaeKnn">—</b><span id="kKnnTxt">con k vecinos</span></div>
+      <div class="kpi"><small>MAE regla fija (Parte 1)</small><b id="kMaeRegla">—</b><span>reserva de más a propósito</span></div>
+    </div>
+    <div class="rejilla-graficos">
+      <div class="grafico">
+        <div class="grafico-cabeza"><h3>Error según k (KNN)</h3>
+          <label class="control">k vecinos <input id="ctlK" type="range" min="0" max="6" step="1" value="2"><output id="ctlKTxt"></output></label></div>
+        <div class="lienzo"><canvas id="gKnn"></canvas></div>
+        <div class="lectura" id="lKnn"></div>
+      </div>
+      <div class="grafico">
+        <div class="grafico-cabeza"><h3>Real vs predicho</h3>
+          <div class="filtros" id="filtroAgentesReg"></div></div>
+        <div class="lienzo"><canvas id="gRealPred"></canvas></div>
+        <div class="lectura" id="lRealPred"></div>
+      </div>
+      <div class="grafico ancho">
+        <div class="grafico-cabeza"><h3>¿Qué suma y qué resta al gasto? Coeficientes</h3>
+          <label class="control interruptor"><input type="checkbox" id="ctlAgentesCoef" checked> incluir agentes</label></div>
+        <div class="lienzo alto"><canvas id="gCoef"></canvas></div>
+        <div class="lectura" id="lCoef"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- árbol y random forest -->
+  <section class="panel" id="panelArbol" role="tabpanel" hidden>
+    <div class="controles-fila">
+      <label class="control">Profundidad del árbol <input id="ctlProf" type="range" min="1" max="6" step="1" value="3"><output id="ctlProfTxt"></output></label>
+      <label class="control">Umbral de riesgo <input id="ctlUmbral" type="range" min="0.05" max="0.95" step="0.05" value="0.5"><output id="ctlUmbralTxt"></output></label>
+      <label class="control">Árboles del bosque <select id="ctlBosque"></select></label>
+    </div>
+    <div class="kpis">
+      <div class="kpi destacado"><small>F1</small><b id="kF1">—</b><span>en todos los días de prueba</span></div>
+      <div class="kpi"><small>Recall</small><b id="kRecall">—</b><span>quiebras detectadas</span></div>
+      <div class="kpi"><small>Precisión</small><b id="kPrecision">—</b><span>avisos que acertaron</span></div>
+      <div class="kpi"><small>Exactitud</small><b id="kExactitud">—</b><span>engaña: clases desbalanceadas</span></div>
+    </div>
+    <div class="rejilla-graficos">
+      <div class="grafico ancho">
+        <div class="grafico-cabeza"><h3>El árbol</h3>
+          <button class="boton lavanda" id="btnProbarDia">Probar un día de prueba</button>
+          <span class="chip" id="resultadoDia" hidden></span>
+          <div class="leyenda-riesgo"><i class="llega"></i>llega <i class="quiebra"></i>se queda sin dinero</div></div>
+        <div class="arbol-scroll"><svg id="svgArbol" role="img" aria-label="Diagrama del árbol de decisión"></svg></div>
+        <div class="lectura" id="lArbol"></div>
+      </div>
+      <div class="grafico">
+        <div class="grafico-cabeza"><h3>Matriz de confusión</h3></div>
+        <div class="matriz" id="matriz"></div>
+        <div class="lectura" id="lMatriz"></div>
+      </div>
+      <div class="grafico">
+        <div class="grafico-cabeza"><h3>Sobreajuste según la profundidad</h3></div>
+        <div class="lienzo"><canvas id="gCurva"></canvas></div>
+        <div class="lectura" id="lCurva"></div>
+      </div>
+      <div class="grafico">
+        <div class="grafico-cabeza"><h3>Árbol vs sin límite vs Random Forest</h3></div>
+        <div class="lienzo"><canvas id="gModelos"></canvas></div>
+        <div class="lectura" id="lModelos"></div>
+      </div>
+      <div class="grafico">
+        <div class="grafico-cabeza"><h3>Importancia de variables</h3>
+          <div class="segmentos" id="segImportancia"><button data-v="arbol" aria-pressed="true">Árbol</button><button data-v="bosque" aria-pressed="false">Random Forest</button></div></div>
+        <div class="lienzo"><canvas id="gImportancia"></canvas></div>
+        <div class="lectura" id="lImportancia"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- clustering -->
+  <section class="panel" id="panelCluster" role="tabpanel" hidden>
+    <div class="controles-fila">
+      <label class="control">Número de grupos K <input id="ctlKm" type="range" min="2" max="8" step="1" value="3"><output id="ctlKmTxt"></output></label>
+      <div class="segmentos" id="segColor"><button data-v="grupo" aria-pressed="true">Color por grupo</button><button data-v="agente" aria-pressed="false">Color por agente</button></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi destacado"><small>Silueta</small><b id="kSilueta">—</b><span id="kSiluetaTxt">qué tan separados están</span></div>
+      <div class="kpi"><small>Inercia</small><b id="kInercia">—</b><span>distancia dentro de los grupos</span></div>
+      <div class="kpi"><small>ARI vs agentes</small><b id="kAri">—</b><span>1 = los grupos son los agentes</span></div>
+      <div class="kpi"><small>Quincenas</small><b id="kQuincenas">—</b><span>semilla × agente</span></div>
+    </div>
+    <div class="rejilla-graficos">
+      <div class="grafico ancho">
+        <div class="grafico-cabeza"><h3>Mapa de quincenas (PCA)</h3></div>
+        <div class="lienzo alto"><canvas id="gPca"></canvas></div>
+        <div class="lectura" id="lPca"></div>
+      </div>
+      <div class="grafico">
+        <div class="grafico-cabeza"><h3>Codo</h3></div>
+        <div class="lienzo"><canvas id="gCodo"></canvas></div>
+        <div class="lectura" id="lCodo"></div>
+      </div>
+      <div class="grafico">
+        <div class="grafico-cabeza"><h3>Silueta</h3></div>
+        <div class="lienzo"><canvas id="gSilueta"></canvas></div>
+        <div class="lectura" id="lSilueta"></div>
+      </div>
+    </div>
+    <h3 class="subtitulo">Los grupos</h3>
+    <div class="grupos" id="grupos"></div>
+    <div class="leyenda-agentes" id="leyendaGrupos"></div>
+    <div class="lectura" id="lGrupos"></div>
+  </section>
+
+  <!-- comparación -->
+  <section class="panel" id="panelComparacion" role="tabpanel" hidden>
+    <p class="nota-suave">Todos los modelos se miden en las mismas quincenas de prueba, que nunca vieron al entrenar. Los valores siguen a los controles de las otras pestañas.</p>
+    <div class="tabla-wrap"><table id="tablaModelos"><thead><tr>
+      <th>Técnica</th><th>Métrica</th><th>Entrenamiento</th><th>Prueba</th><th>Sobreajuste</th><th>Validación</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div class="lectura resumen" id="lComparacion"></div>
+  </section>
+  </div>
+</main>
+
+<div class="cuadros" aria-hidden="true"></div>
+<footer class="pie-dulce">
+  <div class="ancho">
+    <div class="ondulada">
+      <span class="etiqueta">Trabajo final · Equipo 04</span>
+      <h2>Un día de Camila</h2>
+      <p>Agentes Inteligentes · USIL 2026-2 · datos simulados</p>
+      <p><a class="boton rojo" href="parte1/index.html">Ir al juego de la Parte 1</a></p>
+    </div>
+  </div>
+</footer>
+
+<!-- librería de gráficos (la única externa además de sql.js) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<!-- núcleo, transporte, agentes y simulador de la parte 1 (los mismos archivos que usa parte1/): sirven para
+     generar los datos de entrenamiento. después la predicción y los archivos de esta página. -->
+<script src="js/nucleo/azar.js" defer></script>
+<script src="js/nucleo/catalogos.js" defer></script>
+<script src="js/nucleo/base_de_datos.js" defer></script>
+<script src="js/nucleo/motor.js" defer></script>
+<script src="js/transporte/opciones.js" defer></script>
+<script src="js/transporte/eleccion.js" defer></script>
+<script src="js/agentes/comun.js" defer></script>
+<script src="js/agentes/base.js" defer></script>
+<script src="js/agentes/reflejo.js" defer></script>
+<script src="js/agentes/modelo.js" defer></script>
+<script src="js/agentes/objetivos.js" defer></script>
+<script src="js/agentes/utilidad.js" defer></script>
+<script src="js/simulador/corridas.js" defer></script>
+<script src="js/simulador/comparacion.js" defer></script>
+<script src="js/simulador/metricas.js" defer></script>
+<script src="js/ml/datos.js" defer></script>
+<script src="js/ml/prediccion.js" defer></script>
+<script src="js/interfaz/p2_comun.js" defer></script>
+<script src="js/interfaz/p2_datos.js" defer></script>
+<script src="js/interfaz/p2_regresion.js" defer></script>
+<script src="js/interfaz/p2_arbol.js" defer></script>
+<script src="js/interfaz/p2_clustering.js" defer></script>
+<script src="js/interfaz/p2_comparacion.js" defer></script>
+<script src="js/interfaz/parte2.js" defer></script>
+</body>
+</html>
