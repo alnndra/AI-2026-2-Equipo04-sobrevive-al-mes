@@ -38,7 +38,7 @@ Trabajo Final de Agentes Inteligentes, USIL 2026-2. Todos los datos son simulado
 - **Variables que más pesan:** el dinero que queda por día (`referencia`) y quién decide; el clima y el paro casi no influyen.
 - **K-Means (K = 3, silueta máxima)** encuentra tres estilos: *Equilibradas* (4 005 quincenas), *Gastadoras que se quiebran* (814, casi solo base y reflejo) y *Ahorradoras con sobrante* (181). El modelo nunca vio qué agente decidía.
 
-Todo se recalcula al volver a entrenar: el notebook escribe sus interpretaciones con los números de cada corrida y la web lee `data/modelo.json`. Si entrenan con otras semillas, actualicen esta tabla.
+Al volver a entrenar, el notebook imprime los resultados nuevos y la web lee `data/modelo.json`. Las interpretaciones del notebook son texto fijo, escrito con las semillas 1–1000: si entrenan con otras semillas, actualicen ese texto y esta tabla.
 
 ## Cómo ejecutarlo
 
@@ -63,7 +63,7 @@ En la Parte 2, **Claude Code generó**:
 - `index.html` (portal), `parte1/index.html` y `parte2/index.html`;
 - `css/nav.css`, `css/parte2.css` y `css/tema_dulce.css` (el tema visual se basó en una imagen de referencia que eligió el equipo; se tomaron solo colores y estilo, no marcas ni imágenes);
 - `js/ml/`, `js/interfaz/p2_*.js` y `parte2.js`;
-- `notebooks/entrenamiento.ipynb`: sus celdas de interpretación escriben el texto con los números de cada corrida;
+- `notebooks/entrenamiento.ipynb`: las celdas de código solo imprimen resultados y cada interpretación es una celda aparte de texto;
 - `servidor.py`, que sirve la página y corre el notebook cuando se presiona *Entrenar*.
 
 Nosotras elegimos las tres preguntas, las variables, las métricas y la separación por semilla, y revisamos que los resultados tuvieran sentido.
